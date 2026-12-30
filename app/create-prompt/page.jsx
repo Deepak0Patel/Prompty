@@ -27,9 +27,7 @@ const CreatePrompt = () => {
         }),
       });
 
-      if (response.ok) {
-        router.push("/");
-      }
+      if (response.ok) { router.push("/"); } else { alert("Could not create prompt. Please try again."); }
     } catch (error) {
       console.log(error);
     } finally {

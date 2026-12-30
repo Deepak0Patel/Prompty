@@ -1,16 +1,7 @@
-import Prompt from "@models/prompt";
-import { connectToDB } from "@utils/database";
-
+import { createPrompt } from '@utils/store';
 export const POST = async (request) => {
-    const { userId, prompt, tag } = await request.json();
-
-    try {
-        await connectToDB();
-        const newPrompt = new Prompt({ creator: userId, prompt, tag });
-
-        await newPrompt.save();
-        return new Response(JSON.stringify(newPrompt), { status: 201 })
-    } catch (error) {
-        return new Response("Failed to create a new prompt", { status: 500 });
-    }
-}
+  const { userId, prompt, tag } = await request.json().catch(() => ({}));
+  if (!prompt?.trim() || !tag?.trim()) return new Response('Prompt and tag are required', { status: 400 });
+  try { return Response.json(await createPrompt({ userId: userId || 'demo-user', prompt: prompt.trim(), tag }), { status: 201 }); }
+  catch { return new Response('Failed to create a new prompt', { status: 500 }); }
+};

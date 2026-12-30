@@ -19,3 +19,8 @@ In this video, you'll learn:
 ## Want to land your dream programming job in 3 - 6 months?
 ⭐ JSM Masterclass Experience - https://jsmastery.pro/masterclass
 Become a Software Engineer. Guaranteed.
+
+## Fixed / demo mode (Dec 2026)
+Live `/api/prompt` was timing out (FUNCTION_INVOCATION_TIMEOUT) because MongoDB was unreachable and mongoose hung.
+Now: 3s DB timeout, graceful seeded demo store when `MONGODB_URI` is missing/unreachable, Google sign-in only shown when `GOOGLE_ID`/`GOOGLE_CLIENT_SECRET` are set, Create/Profile work in demo mode, Feed loading/error/empty states, safe search regex, avatar fallbacks. Check `/api/health`.
+For persistence + real auth set env vars from `.env.example` in Vercel (MongoDB Atlas + Google OAuth redirect `https://prompty-beige.vercel.app/api/auth/callback/google`).

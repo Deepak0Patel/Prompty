@@ -20,6 +20,7 @@ const PromptCardList = ({ data, handleTagClick }) => {
 
 const Feed = () => {
   const [allPosts, setAllPosts] = useState([]);
+  const [status, setStatus] = useState("loading");
 
   // Search states
   const [searchText, setSearchText] = useState("");
@@ -27,10 +28,13 @@ const Feed = () => {
   const [searchedResults, setSearchedResults] = useState([]);
 
   const fetchPosts = async () => {
-    const response = await fetch("/api/prompt");
-    const data = await response.json();
-
-    setAllPosts(data);
+    try {
+      const response = await fetch("/api/prompt");
+      if (!response.ok) throw new Error("fetch failed");
+      const data = await response.json();
+      setAllPosts(Array.isArray(data) ? data : []);
+      setStatus("ready");
+    } catch { setStatus("error"); }
   };
 
   useEffect(() => {
@@ -38,10 +42,10 @@ const Feed = () => {
   }, []);
 
   const filterPrompts = (searchtext) => {
-    const regex = new RegExp(searchtext, "i"); // 'i' flag for case-insensitive search
+    const regex = new RegExp(searchtext.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"); // 'i' flag for case-insensitive search
     return allPosts.filter(
       (item) =>
-        regex.test(item.creator.username) ||
+        regex.test(item.creator?.username || "") ||
         regex.test(item.tag) ||
         regex.test(item.prompt)
     );
@@ -80,6 +84,10 @@ const Feed = () => {
         />
       </form>
 
+      {status === "loading" && <p className='mt-16 desc text-center'>Loading prompts…</p>}
+      {status === "error" && <p className='mt-16 desc text-center'>Could not load prompts. <button className='underline' onClick={fetchPosts}>Retry</button></p>}
+      {status === "ready" && allPosts.length === 0 && <p className='mt-16 desc text-center'>No prompts yet — create the first one.</p>}
+      {status === "ready" && searchText && searchedResults.length === 0 && <p className='mt-16 desc text-center'>No prompts match “{searchText}”.</p>}
       {/* All Prompts */}
       {searchText ? (
         <PromptCardList
